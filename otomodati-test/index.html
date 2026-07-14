@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>お友達記録アプリ v15</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#f1efe6;
+      --bg2:#e7e2d3;
+      --card:#fffefa;
+      --line:#e2ddce;
+      --ink:#17233b;
+      --text:#20242f;
+      --sub:#78766b;
+      --accent:#17233b;
+      --accent-soft:#eae6da;
+      --mustard:#d9a441;
+      --mustard-deep:#7a5a20;
+      --mustard-bg:#f4e6c6;
+      --danger:#b3453f;
+      --danger-bg:#fbeceb;
+      --ok:#45613a;
+      --ok-bg:#e3e9dc;
+      --trash:#5f5c52;
+      --sticky1:#ede2d0;
+      --sticky1-text:#7a5a20;
+      --sticky2:#cbd8e3;
+      --sticky2-text:#234162;
+      --sticky3:#dce3d5;
+      --sticky3-text:#45613a;
+      --sticky4:#e3dde6;
+      --sticky4-text:#4a3d63;
+      --shadow-soft:0 1px 2px rgba(23,35,59,0.07), 0 8px 16px rgba(23,35,59,0.05);
+      --shadow-float:0 10px 22px rgba(23,35,59,0.10), 0 6px 8px rgba(23,35,59,0.06);
+      --shadow-ui:0 6px 18px rgba(23,35,59,0.06);
+      --radius:16px;
+      --nav-h:78px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.6), transparent 35%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      color:var(--text);
+      font-family:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+    }
+
+    .app{
+      max-width:560px;
+      margin:0 auto;
+      min-height:100vh;
+      padding:16px 14px calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+
+    .header,
+    .editor-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .title-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+
+    h1,h2,h3{ margin:0; }
+
+    h1{
+      font-size:1.42rem;
+      line-height:1.2;
+      letter-spacing:.02em;
+      font-weight:700;
+      color:var(--ink);
+    }
+
+    .subtitle{
+      font-size:0.85rem;
+      color:var(--sub);
+    }
+
+    .logo-mini{
+      width:42px;
+      height:42px;
+      border-radius:12px;
+      object-fit:cover;
+      background:#fff;
+      box-shadow:var(--shadow-soft);
+      border:1px solid rgba(255,255,255,.6);
+      flex-shrink:0;
+    }
+
+    .screen.hidden{ display:none; }
+
+    .panel{
+      background:rgba(255,255,255,.68);
+      backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,.55);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:var(--shadow-ui);
+      margin-bottom:14px;
+    }
+
+    .section-title{
+      margin:0 0 10px;
+      font-size:1rem;
+      font-weight:700;
+      letter-spacing:.02em;
+      color:var(--ink);
+    }
+
+    .count-line,
+    .hint,
+    .tiny,
+    .meta{
+      color:var(--sub);
+    }
+
+    .count-line{
+      font-size:0.9rem;
+      margin:8px 0 12px;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .toolbar.single{ grid-template-columns:1fr; }
+    .full{ grid-column:1 / -1; }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea{
+      width:100%;
+      border:none;
+      border-radius:14px;
+      background:#fff;
+      padding:12px 14px;
+      font-size:16px;
+      color:var(--text);
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+
+    textarea{
+      resize:vertical;
+      min-height:84px;
+      line-height:1.55;
+    }
+
+    .btn,
+    .segmented button,
+    .fab,
+    .bottom-nav button{
+      border:none;
+      cursor:pointer;
+      font:inherit;
+    }
+
+    .btn{
+      border-radius:13px;
+      padding:11px 14px;
+      font-size:14.5px;
+      font-weight:500;
+      background:#fff;
+      color:var(--text);
+      box-shadow:inset 0 0 0 1px rgba(23,35,59,0.10);
+      transition:transform .12s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+
+    .btn svg{ flex-shrink:0; width:16px; height:16px; }
+
+    .btn:active,
+    .fab:active,
+    .bottom-nav button:active{
+      transform:translateY(1px) scale(.99);
+    }
+
+    .btn.primary{
+      background:var(--accent);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(23,35,59,.20);
+    }
+
+    .btn.sub{
+      background:#fff;
+    }
+
+    .btn.danger{
+      background:var(--danger);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(179,69,63,.18);
+    }
+
+    .btn.trash{
+      background:var(--trash);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(95,92,82,.16);
+    }
+
+    .btn.mustard{
+      background:var(--mustard);
+      color:#3d2c0c;
+      box-shadow:0 8px 18px rgba(217,164,65,.28);
+    }
+
+    .btn-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .view-switch{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .btn.current-view{
+      background:var(--accent);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(23,35,59,.18);
+    }
+
+    .card-list{
+      display:grid;
+      gap:14px;
+    }
+
+    .dog-card{
+      position:relative;
+      background:#fff;
+      border:1px solid var(--line) !important;
+      border-radius:14px;
+      overflow:hidden;
+      padding:12px 12px 36px;
+      box-shadow:var(--shadow-soft);
+      cursor:pointer;
+      transition:transform .25s cubic-bezier(.25,.8,.25,1), box-shadow .25s cubic-bezier(.25,.8,.25,1), border-color .25s ease;
+    }
+
+    .dog-card:hover{
+      transform:translateY(-3px);
+      box-shadow:var(--shadow-float);
+      border-color:var(--mustard) !important;
+    }
+
+    .dog-card-inner{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      position:relative;
+      z-index:1;
+    }
+
+    .thumb{
+      width:96px;
+      height:96px;
+      border-radius:10px;
+      object-fit:cover;
+      background:var(--accent-soft);
+      flex-shrink:0;
+      box-shadow:0 2px 6px rgba(23,35,59,.08);
+    }
+
+    .thumb.no-image{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      color:var(--sub);
+      font-size:.7rem;
+      letter-spacing:.04em;
+      text-align:center;
+      padding:10px;
+    }
+
+    .thumb.no-image svg{
+      width:20px;
+      height:20px;
+      opacity:.7;
+    }
+
+    .card-body{
+      min-width:0;
+      flex:1;
+    }
+
+    .dog-name{
+      font-size:1.05rem;
+      font-weight:800;
+      margin:0 0 4px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .memo{
+      font-size:0.92rem;
+      line-height:1.5;
+      white-space:pre-wrap;
+      color:var(--text);
+      min-height:2.9em;
+    }
+
+    .chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:8px;
+    }
+
+    .chip{
+      font-size:0.76rem;
+      padding:5px 9px;
+      border-radius:999px;
+      background:var(--accent-soft);
+      color:#575344;
+      box-shadow:inset 0 0 0 1px rgba(23,35,59,0.06);
+    }
+
+    .chip.meet{
+      background:var(--ok-bg);
+      color:var(--ok);
+    }
+
+    .chip.trash{
+      background:#ece9e2;
+      color:var(--trash);
+    }
+
+    .chip.sticky-chip{
+      background:var(--mustard-bg);
+      color:var(--mustard-deep);
+    }
+
+    .card-actions{
+      position:relative;
+      z-index:1;
+      padding:0 12px 0;
+      margin-top:8px;
+    }
+
+    .photo-stage{
+      position:relative;
+      width:100%;
+      aspect-ratio:1/1;
+      border-radius:16px;
+      overflow:hidden;
+      background:linear-gradient(180deg,var(--accent-soft),#ddd8c8);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 18px rgba(23,35,59,.07);
+      margin-bottom:12px;
+    }
+
+    .photo-stage img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .photo-placeholder{
+      position:absolute;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      color:var(--sub);
+      font-size:0.92rem;
+      text-align:center;
+      padding:20px;
+    }
+
+    .photo-placeholder svg{
+      width:30px;
+      height:30px;
+      opacity:.55;
+    }
+
+    .sticky{
+      position:absolute;
+      min-width:72px;
+      max-width:160px;
+      padding:8px 10px;
+      border-radius:8px;
+      box-shadow:2px 2px 6px rgba(23,35,59,0.12);
+      font-size:0.84rem;
+      font-weight:500;
+      line-height:1.35;
+      cursor:grab;
+      user-select:none;
+      -webkit-user-select:none;
+      touch-action:none;
+      white-space:pre-wrap;
+      word-break:break-word;
+      transform-origin:center center;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+
+    .sticky.is-dragging{
+      z-index:20;
+      transition:none;
+      cursor:grabbing;
+    }
+
+    .sticky.color1{ background:var(--sticky1); color:var(--sticky1-text); }
+    .sticky.color2{ background:var(--sticky2); color:var(--sticky2-text); }
+    .sticky.color3{ background:var(--sticky3); color:var(--sticky3-text); }
+    .sticky.color4{ background:var(--sticky4); color:var(--sticky4-text); }
+
+    .meet-log{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .meet-item{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:14px;
+      background:#fff;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+
+    .meet-item small{ color:var(--sub); }
+
+    .meet-map-link{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      margin-top:4px;
+      font-size:0.78rem;
+      font-weight:500;
+      color:var(--mustard-deep);
+      text-decoration:none;
+    }
+
+    .meet-map-link:active{ opacity:.7; }
+
+    .empty{
+      padding:18px 10px;
+      color:var(--sub);
+      text-align:center;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:1.7em;
+      height:1.7em;
+      border-radius:999px;
+      padding:0 8px;
+      font-size:0.75rem;
+      background:var(--accent-soft);
+      color:var(--ink);
+      margin-left:6px;
+    }
+
+    .danger-box{
+      border:1px solid #e9c8c5;
+      background:var(--danger-bg);
+      border-radius:14px;
+      padding:12px;
+      color:#7d332e;
+      line-height:1.5;
+    }
+
+    .search-wrap{
+      position:relative;
+    }
+
+    .search-wrap svg{
+      position:absolute;
+      left:14px;
+      top:50%;
+      transform:translateY(-50%);
+      width:16px;
+      height:16px;
+      color:var(--sub);
+      pointer-events:none;
+    }
+
+    .search-wrap input{
+      padding-left:38px;
+    }
+
+    .icon-slot{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .icon-slot.lg svg{
+      width:28px;
+      height:28px;
+    }
+
+    .hint{
+      font-size:0.85rem;
+      margin-top:6px;
+      line-height:1.5;
+    }
+
+    .tiny{
+      font-size:0.8rem;
+    }
+
+    .spacer8{ height:8px; }
+
+    .qr-preview-wrap{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:240px;
+      background:#fff;
+      border-radius:18px;
+      padding:16px;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+
+    .mydog-card-title{
+      font-weight:800;
+      margin-bottom:8px;
+      font-size:1rem;
+    }
+
+    .fab{
+      position:fixed;
+      right:max(18px, calc((100vw - 560px) / 2 + 18px));
+      bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+      width:56px;
+      height:56px;
+      border-radius:999px;
+      background:var(--mustard);
+      color:#3d2c0c;
+      box-shadow:0 14px 24px rgba(217,164,65,.32);
+      line-height:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:90;
+    }
+
+    .fab svg{ width:24px; height:24px; }
+
+    .fab.hidden{ display:none; }
+
+    .bottom-nav{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:calc(env(safe-area-inset-bottom) + 10px);
+      width:min(560px, calc(100vw - 16px));
+      height:var(--nav-h);
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      padding:8px;
+      border-radius:22px;
+      background:rgba(255,254,250,.82);
+      backdrop-filter:blur(14px);
+      box-shadow:0 8px 28px rgba(23,35,59,.14), inset 0 0 0 1px rgba(255,255,255,.6);
+      z-index:100;
+    }
+
+    .bottom-nav button{
+      border-radius:16px;
+      background:transparent;
+      color:var(--sub);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      font-size:.74rem;
+      font-weight:500;
+      transition:background .18s ease, color .18s ease, transform .12s ease;
+    }
+
+    .bottom-nav button.active{
+      background:var(--ink);
+      color:#fff;
+      box-shadow:0 10px 18px rgba(23,35,59,.18);
+    }
+
+    .nav-icon svg{
+      width:19px;
+      height:19px;
+    }
+
+    .modal-root{
+      position:fixed;
+      inset:0;
+      z-index:200;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+    }
+
+    .modal-root.hidden{ display:none; }
+
+    .modal-backdrop{
+      position:absolute;
+      inset:0;
+      background:rgba(23,35,59,0.45);
+    }
+
+    .modal-card{
+      position:relative;
+      width:min(560px, 100%);
+      max-height:86vh;
+      overflow-y:auto;
+      background:var(--card);
+      border-radius:22px 22px 0 0;
+      padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);
+      box-shadow:0 -12px 32px rgba(23,35,59,.20);
+      animation:sheetUp .26s cubic-bezier(.22,.9,.32,1);
+    }
+
+    @keyframes sheetUp{
+      from{ transform:translateY(20px); opacity:0; }
+      to{ transform:translateY(0); opacity:1; }
+    }
+
+    .modal-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .modal-title{
+      font-size:1.05rem;
+      font-weight:700;
+      color:var(--ink);
+      margin:0;
+    }
+
+    .modal-close{
+      background:var(--accent-soft);
+      border:none;
+      border-radius:999px;
+      width:30px;
+      height:30px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--ink);
+      cursor:pointer;
+      flex-shrink:0;
+    }
+
+    .modal-close svg{ width:15px; height:15px; }
+
+    .modal-message{
+      font-size:0.94rem;
+      line-height:1.6;
+      color:var(--text);
+      white-space:pre-wrap;
+      margin:0 0 4px;
+    }
+
+    .modal-field{
+      margin-bottom:12px;
+    }
+
+    .modal-field label{
+      display:block;
+      font-size:0.78rem;
+      color:var(--sub);
+      margin-bottom:6px;
+    }
+
+    .modal-footer{
+      display:flex;
+      gap:10px;
+      margin-top:16px;
+    }
+
+    .modal-footer .btn{
+      flex:1;
+    }
+
+    .toast-root{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 92px);
+      z-index:300;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:center;
+      pointer-events:none;
+      width:min(560px, calc(100vw - 32px));
+    }
+
+    .toast{
+      background:var(--ink);
+      color:#fff;
+      font-size:0.85rem;
+      padding:10px 18px;
+      border-radius:999px;
+      box-shadow:0 10px 22px rgba(23,35,59,.22);
+      opacity:0;
+      transform:translateY(8px);
+      transition:opacity .2s ease, transform .2s ease;
+      max-width:100%;
+      text-align:center;
+    }
+
+    .toast.show{ opacity:1; transform:translateY(0); }
+    .toast.toast-danger{ background:var(--danger); }
+
+    @media (max-width:420px){
+      .app{ padding-inline:12px; }
+      .thumb{ width:84px; height:84px; }
+      .toolbar{ grid-template-columns:1fr; }
+      .view-switch{ grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="listScreen" class="screen">
+      <div class="header">
+        <div class="title-wrap">
+          <h1>お友達記録アプリ</h1>
+          <div class="subtitle">v15 / 都会的な質感にリニューアル</div>
+        </div>
+        <img id="miniLogo" class="logo-mini" alt="Chloe's GRRRL WORKS" />
+      </div>
+
+      <div class="panel">
+        <div class="toolbar single">
+          <div class="search-wrap full">
+            <span class="icon-slot" data-icon="search"></span>
+            <input id="searchInput" type="text" placeholder="名前・犬種・メモで検索" />
+          </div>
+        </div>
+        <div class="view-switch">
+          <button class="btn sub" id="showActiveBtn">一覧</button>
+          <button class="btn sub" id="showTrashBtn">ゴミ箱 <span id="trashCountBadge" class="badge">0</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="btn-row">
+          <button class="btn sub" id="backupBtn"><span class="icon-slot" data-icon="download"></span>バックアップ</button>
+          <label class="btn sub" for="importFile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <span class="icon-slot" data-icon="upload"></span>読み込み
+          </label>
+          <input id="importFile" type="file" accept=".json,application/json" style="display:none" />
+        </div>
+      </div>
+
+      <div class="count-line" id="countLine"></div>
+      <div id="cardList" class="card-list"></div>
+    </div>
+
+    <div id="editorScreen" class="screen hidden">
+      <div class="editor-top">
+        <div class="title-wrap">
+          <h2 id="editorTitle" style="font-size:1.15rem;">新しいお友達</h2>
+          <div class="subtitle">写真と付箋で記録</div>
+        </div>
+        <button class="btn sub" id="backBtn"><span class="icon-slot" data-icon="arrowLeft"></span>戻る</button>
+      </div>
+
+      <div class="panel">
+        <div class="photo-stage" id="photoStage">
+          <img id="photoPreview" alt="" style="display:none;" />
+          <div id="photoPlaceholder" class="photo-placeholder">
+            <span class="icon-slot lg" data-icon="camera"></span>
+            <span>写真を選ぶとここに表示されます</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <label class="btn sub" for="photoInput"><span class="icon-slot" data-icon="camera"></span>写真を選ぶ</label>
+          <input id="photoInput" type="file" accept="image/*" style="display:none" />
+          <button class="btn sub" id="removePhotoBtn"><span class="icon-slot" data-icon="imageOff"></span>写真を外す</button>
+          <button class="btn sub" id="addStickyBtn"><span class="icon-slot" data-icon="tag"></span>付箋を追加</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar" style="grid-template-columns:1fr 1fr;">
+          <input id="dogName" type="text" placeholder="犬の名前" />
+          <input id="ownerName" type="text" placeholder="飼い主さん名" />
+          <input id="breed" type="text" placeholder="犬種" />
+          <select id="gender">
+            <option value="">性別未設定</option>
+            <option value="くん">くん</option>
+            <option value="ちゃん">ちゃん</option>
+            <option value="不明">不明</option>
+          </select>
+          <input id="birthday" type="date" />
+          <input id="sns" type="text" placeholder="SNSリンク" />
+        </div>
+        <textarea id="memo" placeholder="メモ"></textarea>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">今日会った</h3>
+        <div class="btn-row">
+          <button class="btn mustard" id="metTodayBtn"><span class="icon-slot" data-icon="paw"></span>今日会った！</button>
+          <button class="btn sub" id="clearMeetLogsBtn"><span class="icon-slot" data-icon="trash"></span>会った記録を全削除</button>
+        </div>
+        <div class="spacer8"></div>
+        <div id="meetLog" class="meet-log"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">保存</h3>
+        <div class="btn-row">
+          <button class="btn primary" id="saveBtn"><span class="icon-slot" data-icon="check"></span>保存</button>
+          <button class="btn trash" id="moveToTrashBtn"><span class="icon-slot" data-icon="trash"></span>ゴミ箱へ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="trashScreen" class="screen hidden">
+      <div class="editor-top">
+        <div class="title-wrap">
+          <h2 style="font-size:1.15rem;">ゴミ箱</h2>
+          <div class="subtitle">戻すか、完全削除</div>
+        </div>
+        <button class="btn sub" id="backFromTrashBtn"><span class="icon-slot" data-icon="arrowLeft"></span>戻る</button>
+      </div>
+
+      <div class="panel">
+        <div class="danger-box">
+          完全削除すると元に戻せません。
+        </div>
+      </div>
+
+      <div class="count-line" id="trashCountLine"></div>
+      <div id="trashList" class="card-list"></div>
+
+      <div class="panel" id="trashDangerPanel">
+        <div class="btn-row">
+          <button class="btn danger" id="emptyTrashBtn"><span class="icon-slot" data-icon="trash"></span>ゴミ箱を空にする</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="myPageScreen" class="screen hidden">
+      <div class="editor-top">
+        <div class="title-wrap">
+          <h2 style="font-size:1.15rem;">マイページ</h2>
+          <div class="subtitle">交換用プロフィール</div>
+        </div>
+        <button class="btn sub" id="backFromMyPageBtn"><span class="icon-slot" data-icon="arrowLeft"></span>戻る</button>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">オーナー情報</h3>
+        <div class="toolbar single">
+          <input id="myOwnerName" type="text" placeholder="オーナー名" />
+          <input id="mySnsInput" type="text" placeholder="SNSリンク（自分用）" />
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">うちの子（最大3頭）</h3>
+        <div id="myDogsList" class="card-list"></div>
+        <div class="spacer8"></div>
+        <div class="btn-row">
+          <button class="btn sub" id="addMyDogBtn"><span class="icon-slot" data-icon="plus"></span>うちの子を追加</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">交換QR</h3>
+        <div class="qr-preview-wrap">
+          <div id="qrCodeArea"></div>
+        </div>
+        <div class="spacer8"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="generateQrBtn"><span class="icon-slot" data-icon="refresh"></span>QRを更新</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="addDogFab" class="fab" title="新しいお友達"><span class="icon-slot" data-icon="plus"></span></button>
+
+  <nav class="bottom-nav">
+    <button id="navListBtn" class="active" type="button">
+      <span class="nav-icon icon-slot" data-icon="paw"></span>
+      <span>一覧</span>
+    </button>
+    <button id="navMyPageBtn" type="button">
+      <span class="nav-icon icon-slot" data-icon="idBadge"></span>
+      <span>マイページ</span>
+    </button>
+    <button id="navTrashBtn" type="button">
+      <span class="nav-icon icon-slot" data-icon="trash"></span>
+      <span>ゴミ箱</span>
+    </button>
+  </nav>
+
+  <div id="modalRoot" class="modal-root hidden">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <button class="modal-close" id="modalCloseBtn" type="button" aria-label="閉じる">
+          <span class="icon-slot" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div id="toastRoot" class="toast-root"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const STORAGE_KEY = "dog_friends_v14_stable";
+    const LEGACY_STORAGE_KEYS = ["dog_friends_v13_stable"];
+    const LOGO_KEY = "dog_friends_logo_v1";
+    const MY_PROFILE_KEY = "dog_friends_my_profile_v14";
+    const LEGACY_MY_PROFILE_KEYS = ["dog_friends_my_profile_v13"];
+    const HANDSHAKE_PARAM_KEY = "d";
+    const HANDSHAKE_VERSION = 1;
+    const HANDSHAKE_MAX_DOGS = 3;
+    const HANDSHAKE_MAX_STICKIES = 3;
+
+    const ICONS = {
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+      trash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>`,
+      download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
+      upload: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`,
+      plus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+      arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>`,
+      camera: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`,
+      image: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`,
+      imageOff: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline><line x1="3" y1="3" x2="21" y2="21"></line></svg>`,
+      tag: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41L13 21a2 2 0 0 1-2.83 0l-8-8A2 2 0 0 1 2 11.17V4a2 2 0 0 1 2-2h7.17a2 2 0 0 1 1.41.59l8 8a2 2 0 0 1 .01 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>`,
+      check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+      refresh: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg>`,
+      edit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`,
+      x: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+      paw: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10" r="1.6"></circle><circle cx="9.5" cy="6.8" r="1.6"></circle><circle cx="14" cy="6.8" r="1.6"></circle><circle cx="18" cy="10" r="1.6"></circle><ellipse cx="11.7" cy="15.5" rx="5.2" ry="4.2"></ellipse></svg>`,
+      idBadge: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><circle cx="12" cy="10" r="2.3"></circle><path d="M8.2 16.5c.7-1.8 2.1-2.7 3.8-2.7s3.1.9 3.8 2.7"></path><line x1="9" y1="19.3" x2="15" y2="19.3"></line></svg>`,
+      mapPin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`
+    };
+
+    let appData = {
+      dogs: [],
+      settings: {
+        logoDataUrl: ""
+      }
+    };
+
+    let myProfile = {
+      o: "",
+      x: "",
+      d: []
+    };
+
+    let currentDogId = null;
+    let currentMode = "list";
+
+    const el = {};
+
+    document.addEventListener("DOMContentLoaded", init);
+
+    function init(){
+      cacheElements();
+      hydrateIcons();
+      loadData();
+      loadMyProfile();
+      setupLogo();
+      bindEvents();
+      renderAll();
+      tryImportHandshakeFromUrl();
+    }
+
+    function hydrateIcons(root){
+      (root || document).querySelectorAll("[data-icon]").forEach(node => {
+        const name = node.getAttribute("data-icon");
+        if(ICONS[name]) node.innerHTML = ICONS[name];
+      });
+    }
+
+    function cacheElements(){
+      el.listScreen = document.getElementById("listScreen");
+      el.editorScreen = document.getElementById("editorScreen");
+      el.trashScreen = document.getElementById("trashScreen");
+      el.myPageScreen = document.getElementById("myPageScreen");
+
+      el.searchInput = document.getElementById("searchInput");
+      el.cardList = document.getElementById("cardList");
+      el.countLine = document.getElementById("countLine");
+      el.trashCountBadge = document.getElementById("trashCountBadge");
+      el.trashCountLine = document.getElementById("trashCountLine");
+      el.trashList = document.getElementById("trashList");
+      el.trashDangerPanel = document.getElementById("trashDangerPanel");
+
+      el.backupBtn = document.getElementById("backupBtn");
+      el.importFile = document.getElementById("importFile");
+      el.showActiveBtn = document.getElementById("showActiveBtn");
+      el.showTrashBtn = document.getElementById("showTrashBtn");
+      el.addDogFab = document.getElementById("addDogFab");
+
+      el.editorTitle = document.getElementById("editorTitle");
+      el.backBtn = document.getElementById("backBtn");
+
+      el.photoStage = document.getElementById("photoStage");
+      el.photoPreview = document.getElementById("photoPreview");
+      el.photoPlaceholder = document.getElementById("photoPlaceholder");
+      el.photoInput = document.getElementById("photoInput");
+      el.removePhotoBtn = document.getElementById("removePhotoBtn");
+      el.addStickyBtn = document.getElementById("addStickyBtn");
+
+      el.dogName = document.getElementById("dogName");
+      el.ownerName = document.getElementById("ownerName");
+      el.breed = document.getElementById("breed");
+      el.gender = document.getElementById("gender");
+      el.birthday = document.getElementById("birthday");
+      el.sns = document.getElementById("sns");
+      el.memo = document.getElementById("memo");
+
+      el.metTodayBtn = document.getElementById("metTodayBtn");
+      el.clearMeetLogsBtn = document.getElementById("clearMeetLogsBtn");
+      el.meetLog = document.getElementById("meetLog");
+
+      el.saveBtn = document.getElementById("saveBtn");
+      el.moveToTrashBtn = document.getElementById("moveToTrashBtn");
+
+      el.backFromTrashBtn = document.getElementById("backFromTrashBtn");
+      el.emptyTrashBtn = document.getElementById("emptyTrashBtn");
+
+      el.backFromMyPageBtn = document.getElementById("backFromMyPageBtn");
+      el.myOwnerName = document.getElementById("myOwnerName");
+      el.mySnsInput = document.getElementById("mySnsInput");
+      el.myDogsList = document.getElementById("myDogsList");
+      el.addMyDogBtn = document.getElementById("addMyDogBtn");
+      el.generateQrBtn = document.getElementById("generateQrBtn");
+      el.qrCodeArea = document.getElementById("qrCodeArea");
+
+      el.miniLogo = document.getElementById("miniLogo");
+
+      el.navListBtn = document.getElementById("navListBtn");
+      el.navMyPageBtn = document.getElementById("navMyPageBtn");
+      el.navTrashBtn = document.getElementById("navTrashBtn");
+
+      el.modalRoot = document.getElementById("modalRoot");
+      el.modalBackdrop = document.getElementById("modalBackdrop");
+      el.modalTitle = document.getElementById("modalTitle");
+      el.modalCloseBtn = document.getElementById("modalCloseBtn");
+      el.modalBody = document.getElementById("modalBody");
+      el.modalFooter = document.getElementById("modalFooter");
+      el.toastRoot = document.getElementById("toastRoot");
+    }
+
+    function bindEvents(){
+      el.addDogFab.addEventListener("click", () => openEditor(null));
+
+      el.backBtn.addEventListener("click", handleEditorBack);
+      el.backFromTrashBtn.addEventListener("click", () => showScreen("list"));
+      el.backFromMyPageBtn.addEventListener("click", () => showScreen("list"));
+
+      el.saveBtn.addEventListener("click", saveCurrentDog);
+      el.moveToTrashBtn.addEventListener("click", moveCurrentDogToTrash);
+      el.emptyTrashBtn.addEventListener("click", emptyTrash);
+
+      el.photoInput.addEventListener("change", onPhotoSelected);
+      el.removePhotoBtn.addEventListener("click", removePhoto);
+      el.addStickyBtn.addEventListener("click", addSticky);
+
+      el.metTodayBtn.addEventListener("click", addMeetToday);
+      el.clearMeetLogsBtn.addEventListener("click", clearMeetLogs);
+
+      el.searchInput.addEventListener("input", renderList);
+
+      el.backupBtn.addEventListener("click", exportJson);
+      el.importFile.addEventListener("change", importJson);
+
+      el.showActiveBtn.addEventListener("click", () => showScreen("list"));
+      el.showTrashBtn.addEventListener("click", () => showScreen("trash"));
+      el.navListBtn.addEventListener("click", () => showScreen("list"));
+      el.navMyPageBtn.addEventListener("click", () => showScreen("mypage"));
+      el.navTrashBtn.addEventListener("click", () => showScreen("trash"));
+
+      [
+        el.dogName,
+        el.ownerName,
+        el.breed,
+        el.gender,
+        el.birthday,
+        el.sns,
+        el.memo
+      ].forEach(node => {
+        node.addEventListener("input", autoSaveEditorState);
+        node.addEventListener("change", autoSaveEditorState);
+      });
+
+      el.myOwnerName.addEventListener("input", saveMyProfileFromForm);
+      el.mySnsInput.addEventListener("input", saveMyProfileFromForm);
+      el.addMyDogBtn.addEventListener("click", addMyProfileDog);
+      el.generateQrBtn.addEventListener("click", renderMyProfileQr);
+
+      document.addEventListener("keydown", (e) => {
+        if(e.key === "Escape" && !el.modalRoot.classList.contains("hidden") && modalDismissHandler){
+          modalDismissHandler();
+        }
+      });
+    }
+
+    let modalDismissHandler = null;
+
+    function openModal({ title, bodyNode, footerButtons, onDismiss }){
+      el.modalTitle.textContent = title || "";
+      el.modalTitle.style.display = title ? "" : "none";
+
+      el.modalBody.innerHTML = "";
+      el.modalBody.appendChild(bodyNode);
+
+      el.modalFooter.innerHTML = "";
+      (footerButtons || []).forEach(btn => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `btn ${btn.variant || "sub"}`;
+        button.textContent = btn.label;
+        button.addEventListener("click", btn.onClick);
+        el.modalFooter.appendChild(button);
+      });
+
+      modalDismissHandler = onDismiss || null;
+      el.modalBackdrop.onclick = () => { if(modalDismissHandler) modalDismissHandler(); };
+      el.modalCloseBtn.onclick = () => { if(modalDismissHandler) modalDismissHandler(); };
+
+      el.modalRoot.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(){
+      el.modalRoot.classList.add("hidden");
+      document.body.style.overflow = "";
+      modalDismissHandler = null;
+    }
+
+    function showConfirm(message, options){
+      const opts = options || {};
+      return new Promise(resolve => {
+        const body = document.createElement("p");
+        body.className = "modal-message";
+        body.textContent = message;
+
+        const finish = (result) => { closeModal(); resolve(result); };
+
+        openModal({
+          title: opts.title || "",
+          bodyNode: body,
+          onDismiss: () => finish(false),
+          footerButtons: [
+            { label: opts.cancelText || "キャンセル", variant: "sub", onClick: () => finish(false) },
+            { label: opts.okText || "OK", variant: opts.danger ? "danger" : "primary", onClick: () => finish(true) }
+          ]
+        });
+      });
+    }
+
+    function showToast(message, options){
+      const opts = options || {};
+      const toast = document.createElement("div");
+      toast.className = `toast${opts.danger ? " toast-danger" : ""}`;
+      toast.textContent = message;
+      el.toastRoot.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.add("show"));
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function buildModalField(container, labelText, value, options){
+      const opts = options || {};
+      const wrap = document.createElement("div");
+      wrap.className = "modal-field";
+
+      const label = document.createElement("label");
+      label.textContent = labelText;
+      wrap.appendChild(label);
+
+      const input = document.createElement("input");
+      input.type = opts.type || "text";
+      input.value = value || "";
+      if(opts.placeholder) input.placeholder = opts.placeholder;
+      if(opts.maxlength) input.maxLength = opts.maxlength;
+      wrap.appendChild(input);
+
+      container.appendChild(wrap);
+      return input;
+    }
+
+    function buildModalSelectField(container, labelText, choices, value){
+      const wrap = document.createElement("div");
+      wrap.className = "modal-field";
+
+      const label = document.createElement("label");
+      label.textContent = labelText;
+      wrap.appendChild(label);
+
+      const select = document.createElement("select");
+      choices.forEach(choice => {
+        const option = document.createElement("option");
+        option.value = String(choice.value);
+        option.textContent = choice.label;
+        if(Number(choice.value) === Number(value)) option.selected = true;
+        select.appendChild(option);
+      });
+      wrap.appendChild(select);
+
+      container.appendChild(wrap);
+      return select;
+    }
+
+    function showStickyPromptModal(message, defaultValue){
+      return new Promise(resolve => {
+        const wrap = document.createElement("div");
+
+        const p = document.createElement("p");
+        p.className = "modal-message";
+        p.textContent = message;
+        wrap.appendChild(p);
+
+        const field = document.createElement("div");
+        field.className = "modal-field";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = defaultValue || "";
+        input.placeholder = "付箋の内容";
+        field.appendChild(input);
+        wrap.appendChild(field);
+
+        const finish = (result) => { closeModal(); resolve(result); };
+
+        openModal({
+          title: "付箋",
+          bodyNode: wrap,
+          onDismiss: () => finish(null),
+          footerButtons: [
+            { label: "キャンセル", variant: "sub", onClick: () => finish(null) },
+            { label: "保存", variant: "primary", onClick: () => finish(input.value) }
+          ]
+        });
+
+        setTimeout(() => input.focus(), 50);
+      });
+    }
+
+    function showMyDogFormModal(source){
+      return new Promise(resolve => {
+        const wrap = document.createElement("div");
+
+        const nameInput = buildModalField(wrap, "犬の名前", source.n, { placeholder: "例: むぎ" });
+        const breedInput = buildModalField(wrap, "犬種", source.b, { placeholder: "例: 柴犬" });
+        const genderSelect = buildModalSelectField(wrap, "性別", [
+          { value: 0, label: "不明" },
+          { value: 1, label: "くん" },
+          { value: 2, label: "ちゃん" }
+        ], source.g);
+        const yearInput = buildModalField(wrap, "生まれ年（4桁・任意）", source.y, { placeholder: "例: 2021", maxlength: 4 });
+        const stickyInput = buildModalField(wrap, "付箋（｜区切り・最大3件）", (source.s || []).join(" | "), { placeholder: "例: 甘えん坊 | お散歩大好き" });
+
+        const finish = (result) => { closeModal(); resolve(result); };
+
+        openModal({
+          title: "うちの子のプロフィール",
+          bodyNode: wrap,
+          onDismiss: () => finish(null),
+          footerButtons: [
+            { label: "キャンセル", variant: "sub", onClick: () => finish(null) },
+            {
+              label: "保存",
+              variant: "primary",
+              onClick: () => finish({
+                n: nameInput.value.trim(),
+                b: breedInput.value.trim(),
+                g: normalizeMyProfileGender(Number(genderSelect.value)),
+                y: normalizeYear(yearInput.value),
+                s: normalizeMyProfileStickies(stickyInput.value)
+              })
+            }
+          ]
+        });
+      });
+    }
+
+    function loadData(){
+      try{
+        let raw = localStorage.getItem(STORAGE_KEY);
+
+        if(!raw){
+          for(const key of LEGACY_STORAGE_KEYS){
+            raw = localStorage.getItem(key);
+            if(raw) break;
+          }
+        }
+
+        if(raw){
+          const parsed = JSON.parse(raw);
+          appData = normalizeData(parsed);
+          saveData();
+        }else{
+          appData = normalizeData({ dogs: [], settings: {} });
+          saveData();
+        }
+      }catch(err){
+        console.error(err);
+        appData = normalizeData({ dogs: [], settings: {} });
+        saveData();
+      }
+    }
+
+    function loadMyProfile(){
+      try{
+        let raw = localStorage.getItem(MY_PROFILE_KEY);
+
+        if(!raw){
+          for(const key of LEGACY_MY_PROFILE_KEYS){
+            raw = localStorage.getItem(key);
+            if(raw) break;
+          }
+        }
+
+        if(raw){
+          const parsed = JSON.parse(raw);
+          myProfile = normalizeMyProfile(parsed);
+          saveMyProfile();
+        }else{
+          myProfile = normalizeMyProfile({});
+          saveMyProfile();
+        }
+      }catch(err){
+        console.error(err);
+        myProfile = normalizeMyProfile({});
+        saveMyProfile();
+      }
+    }
+
+    function normalizeMeetLogs(rawLogs){
+      if(!Array.isArray(rawLogs)) return [];
+
+      const byDate = new Map();
+
+      for(const log of rawLogs){
+        let date = "";
+        let lat = null;
+        let lng = null;
+
+        if(typeof log === "string" && log.trim() !== ""){
+          date = log.trim();
+        }else if(log && typeof log === "object" && typeof log.date === "string" && log.date.trim() !== ""){
+          date = log.date.trim();
+          lat = isFiniteNumber(log.lat) ? log.lat : null;
+          lng = isFiniteNumber(log.lng) ? log.lng : null;
+        }
+
+        if(date === "" || byDate.has(date)) continue;
+        byDate.set(date, { date, lat, lng });
+      }
+
+      return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function normalizeData(data){
+      const normalized = {
+        dogs: Array.isArray(data?.dogs) ? data.dogs : [],
+        settings: typeof data?.settings === "object" && data.settings ? data.settings : {}
+      };
+
+      if(typeof normalized.settings.logoDataUrl !== "string"){
+        normalized.settings.logoDataUrl = "";
+      }
+
+      for(let i = 0; i < normalized.dogs.length; i++){
+        const dog = normalized.dogs[i] || {};
+
+        dog.id = dog.id || makeId();
+        dog.name = safeString(dog.name);
+        dog.ownerName = safeString(dog.ownerName);
+        dog.breed = safeString(dog.breed);
+        dog.gender = safeString(dog.gender);
+        dog.birthday = safeString(dog.birthday);
+        dog.sns = safeString(dog.sns);
+        dog.memo = safeString(dog.memo);
+        dog.photo = safeString(dog.photo);
+
+        dog.createdAt = safeString(dog.createdAt) || nowIso();
+        dog.updatedAt = safeString(dog.updatedAt) || nowIso();
+
+        dog.isDeleted = Boolean(dog.isDeleted);
+        dog.deletedAt = safeString(dog.deletedAt);
+
+        if(!Array.isArray(dog.stickies)){
+          dog.stickies = [];
+        }
+
+        for(let j = 0; j < dog.stickies.length; j++){
+          const sticky = dog.stickies[j] || {};
+
+          dog.stickies[j] = {
+            id: sticky.id || makeId(),
+            text: safeString(sticky.text) || "付箋",
+            x: isFiniteNumber(sticky.x) ? sticky.x : 10,
+            y: isFiniteNumber(sticky.y) ? sticky.y : 10,
+            color: [1, 2, 3, 4].includes(Number(sticky.color)) ? Number(sticky.color) : 1
+          };
+        }
+
+        dog.meetLogs = normalizeMeetLogs(dog.meetLogs);
+        normalized.dogs[i] = dog;
+      }
+
+      return normalized;
+    }
+
+    function normalizeMyProfile(data){
+      const normalized = {
+        o: safeString(data?.o),
+        x: safeString(data?.x),
+        d: Array.isArray(data?.d) ? data.d : []
+      };
+
+      normalized.d = normalized.d.slice(0, HANDSHAKE_MAX_DOGS).map(dog => ({
+        n: safeString(dog?.n),
+        b: safeString(dog?.b),
+        g: normalizeMyProfileGender(dog?.g),
+        y: normalizeYear(dog?.y),
+        s: normalizeMyProfileStickies(dog?.s)
+      }));
+
+      return normalized;
+    }
+
+    function saveData(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function saveMyProfile(){
+      localStorage.setItem(MY_PROFILE_KEY, JSON.stringify(myProfile));
+    }
+
+    function setupLogo(){
+      const savedLogo = appData.settings.logoDataUrl || localStorage.getItem(LOGO_KEY) || "";
+
+      if(savedLogo){
+        appData.settings.logoDataUrl = savedLogo;
+        el.miniLogo.src = savedLogo;
+      }else{
+        el.miniLogo.src = "logo.png";
+      }
+    }
+
+    function renderAll(){
+      renderList();
+      renderTrashList();
+      renderCounts();
+      updateNavigationState();
+      toggleFab();
+
+      if(currentMode === "editor"){
+        renderEditor();
+      }else if(currentMode === "mypage"){
+        renderMyPage();
+      }
+    }
+
+    function renderCounts(){
+      const trashCount = appData.dogs.filter(dog => dog.isDeleted === true).length;
+      el.trashCountBadge.textContent = trashCount;
+    }
+
+    function updateNavigationState(){
+      const map = {
+        list: el.navListBtn,
+        mypage: el.navMyPageBtn,
+        trash: el.navTrashBtn
+      };
+
+      [el.navListBtn, el.navMyPageBtn, el.navTrashBtn].forEach(btn => btn.classList.remove("active"));
+      if(map[currentMode]) map[currentMode].classList.add("active");
+
+      el.showActiveBtn.classList.toggle("current-view", currentMode === "list");
+      el.showTrashBtn.classList.toggle("current-view", currentMode === "trash");
+    }
+
+    function toggleFab(){
+      el.addDogFab.classList.toggle("hidden", currentMode !== "list");
+    }
+
+    function renderList(){
+      const keyword = el.searchInput.value.trim().toLowerCase();
+
+      const dogs = appData.dogs
+        .filter(dog => dog.isDeleted === false)
+        .filter(dog => {
+          if(keyword === "") return true;
+
+          const searchTarget = [
+            dog.name,
+            dog.ownerName,
+            dog.breed,
+            dog.memo,
+            dog.sns,
+            ...(dog.stickies || []).map(sticky => sticky.text)
+          ].join(" ").toLowerCase();
+
+          return searchTarget.includes(keyword);
+        })
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+      el.cardList.innerHTML = "";
+
+      if(dogs.length === 0){
+        el.cardList.innerHTML = `<div class="panel empty">まだお友達がいません。</div>`;
+      }else{
+        dogs.forEach(dog => {
+          el.cardList.appendChild(createDogCard(dog, false));
+        });
+      }
+
+      const activeCount = appData.dogs.filter(dog => dog.isDeleted === false).length;
+      el.countLine.textContent = `表示 ${dogs.length} 件 / 登録 ${activeCount} 件`;
+    }
+
+    function renderTrashList(){
+      const trashDogs = appData.dogs
+        .filter(dog => dog.isDeleted === true)
+        .sort((a, b) => new Date(b.deletedAt || 0) - new Date(a.deletedAt || 0));
+
+      el.trashList.innerHTML = "";
+
+      if(trashDogs.length === 0){
+        el.trashList.innerHTML = `<div class="panel empty">ゴミ箱は空です。</div>`;
+        if(el.trashDangerPanel){
+          el.trashDangerPanel.style.display = "none";
+        }
+      }else{
+        trashDogs.forEach(dog => {
+          el.trashList.appendChild(createDogCard(dog, true));
+        });
+
+        if(el.trashDangerPanel){
+          el.trashDangerPanel.style.display = "";
+        }
+      }
+
+      el.trashCountLine.textContent = `ゴミ箱 ${trashDogs.length} 件`;
+    }
+
+    function createDogCard(dog, inTrash){
+      const card = document.createElement("div");
+      card.className = "dog-card";
+
+      const photo = dog.photo
+        ? `<img class="thumb" src="${escapeAttr(dog.photo)}" alt="">`
+        : `<div class="thumb no-image">${ICONS.image}<span>NO IMAGE</span></div>`;
+
+      const lastMet = (dog.meetLogs && dog.meetLogs.length) ? dog.meetLogs[0].date : "";
+      const chips = [];
+      const stickyPreview = (dog.stickies || []).slice(0, 2);
+
+      if(dog.breed) chips.push(`<span class="chip">${escapeHtml(dog.breed)}</span>`);
+      if(lastMet) chips.push(`<span class="chip meet">最近会った: ${escapeHtml(formatDate(lastMet))}</span>`);
+      if(inTrash) chips.push(`<span class="chip trash">ゴミ箱</span>`);
+      stickyPreview.forEach(sticky => {
+        if(sticky.text){
+          chips.push(`<span class="chip sticky-chip">${escapeHtml(sticky.text)}</span>`);
+        }
+      });
+
+      card.innerHTML = `
+        <div class="dog-card-inner">
+          ${photo}
+          <div class="card-body">
+            <div class="dog-name">
+              ${escapeHtml(dog.name || "名前未設定")}
+              ${dog.gender ? `<span class="tiny">${escapeHtml(dog.gender)}</span>` : ""}
+            </div>
+            <div class="meta">
+              ${dog.ownerName ? `飼い主: ${escapeHtml(dog.ownerName)}` : ""}
+            </div>
+            <div class="memo">${escapeHtml(shortenText(dog.memo || "メモなし", 70))}</div>
+            <div class="chip-row">${chips.join("")}</div>
+          </div>
+        </div>
+      `;
+
+      if(inTrash){
+        const row = document.createElement("div");
+        row.className = "card-actions";
+        row.innerHTML = `
+          <div class="btn-row">
+            <button class="btn sub restore-btn">${ICONS.refresh}復元</button>
+            <button class="btn danger delete-btn">${ICONS.trash}完全削除</button>
+          </div>
+        `;
+
+        row.querySelector(".restore-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          restoreDog(dog.id);
+        });
+
+        row.querySelector(".delete-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          permanentlyDeleteDog(dog.id);
+        });
+
+        card.appendChild(row);
+      }else{
+        card.addEventListener("click", () => openEditor(dog.id));
+      }
+
+      return card;
+    }
+
+    function showScreen(mode){
+      currentMode = mode;
+
+      el.listScreen.classList.add("hidden");
+      el.editorScreen.classList.add("hidden");
+      el.trashScreen.classList.add("hidden");
+      el.myPageScreen.classList.add("hidden");
+
+      if(mode === "list"){
+        el.listScreen.classList.remove("hidden");
+        renderList();
+        renderCounts();
+      }else if(mode === "editor"){
+        el.editorScreen.classList.remove("hidden");
+        renderEditor();
+      }else if(mode === "trash"){
+        el.trashScreen.classList.remove("hidden");
+        renderTrashList();
+        renderCounts();
+      }else if(mode === "mypage"){
+        el.myPageScreen.classList.remove("hidden");
+        renderMyPage();
+      }
+
+      updateNavigationState();
+      toggleFab();
+    }
+
+    function openEditor(dogId){
+      currentDogId = dogId;
+
+      if(!dogId){
+        const newDog = createEmptyDog();
+        appData.dogs.unshift(newDog);
+        currentDogId = newDog.id;
+        saveData();
+      }
+
+      const dog = getCurrentDog();
+      el.editorTitle.textContent = dog && dog.name ? `編集: ${dog.name}` : "新しいお友達";
+      showScreen("editor");
+    }
+
+    function createEmptyDog(){
+      return {
+        id: makeId(),
+        name: "",
+        ownerName: "",
+        breed: "",
+        gender: "",
+        birthday: "",
+        sns: "",
+        memo: "",
+        photo: "",
+        stickies: [],
+        meetLogs: [],
+        createdAt: nowIso(),
+        updatedAt: nowIso(),
+        isDeleted: false,
+        deletedAt: ""
+      };
+    }
+
+    function getCurrentDog(){
+      return appData.dogs.find(dog => dog.id === currentDogId) || null;
+    }
+
+    function renderEditor(){
+      const dog = getCurrentDog();
+
+      if(!dog){
+        showScreen("list");
+        return;
+      }
+
+      el.editorTitle.textContent = dog.name ? `編集: ${dog.name}` : "新しいお友達";
+
+      el.dogName.value = dog.name || "";
+      el.ownerName.value = dog.ownerName || "";
+      el.breed.value = dog.breed || "";
+      el.gender.value = dog.gender || "";
+      el.birthday.value = dog.birthday || "";
+      el.sns.value = dog.sns || "";
+      el.memo.value = dog.memo || "";
+
+      if(dog.photo){
+        el.photoPreview.src = dog.photo;
+        el.photoPreview.style.display = "block";
+        el.photoPlaceholder.style.display = "none";
+      }else{
+        el.photoPreview.removeAttribute("src");
+        el.photoPreview.style.display = "none";
+        el.photoPlaceholder.style.display = "flex";
+      }
+
+      renderStickies(dog);
+      renderMeetLogs(dog);
+    }
+
+    function renderMyPage(){
+      el.myOwnerName.value = myProfile.o || "";
+      el.mySnsInput.value = myProfile.x || "";
+
+      renderMyDogsList();
+      renderMyProfileQr();
+    }
+
+    function renderMyDogsList(){
+      el.myDogsList.innerHTML = "";
+
+      if(!myProfile.d.length){
+        el.myDogsList.innerHTML = `<div class="panel empty">まだ登録されていません。</div>`;
+        return;
+      }
+
+      myProfile.d.forEach((dog, index) => {
+        const card = document.createElement("div");
+        card.className = "panel";
+
+        const genderLabel = dog.g === 1 ? "くん" : dog.g === 2 ? "ちゃん" : "不明";
+        const stickyText = (dog.s || []).join(" / ");
+
+        card.innerHTML = `
+          <div class="mydog-card-title">${escapeHtml(dog.n || "名前未設定")}</div>
+          <div class="tiny">犬種: ${escapeHtml(dog.b || "")}</div>
+          <div class="tiny">性別: ${escapeHtml(genderLabel)}</div>
+          <div class="tiny">生年: ${escapeHtml(dog.y || "")}</div>
+          <div class="tiny" style="margin-top:6px;">付箋: ${escapeHtml(stickyText || "なし")}</div>
+          <div class="spacer8"></div>
+          <div class="btn-row">
+            <button class="btn sub edit-my-dog-btn">${ICONS.edit}編集</button>
+            <button class="btn danger delete-my-dog-btn">${ICONS.trash}削除</button>
+          </div>
+        `;
+
+        card.querySelector(".edit-my-dog-btn").addEventListener("click", () => {
+          editMyProfileDog(index);
+        });
+
+        card.querySelector(".delete-my-dog-btn").addEventListener("click", () => {
+          deleteMyProfileDog(index);
+        });
+
+        el.myDogsList.appendChild(card);
+      });
+    }
+
+    function rand(min, max){
+      return Math.random() * (max - min) + min;
+    }
+
+    function applyTactileEffect(node){
+      if(node.dataset.tactileReady === "1") return;
+      node.dataset.tactileReady = "1";
+
+      const baseRotate = rand(-2, 2).toFixed(1);
+      node.dataset.baseRotate = baseRotate;
+      node.style.transform = `rotate(${baseRotate}deg)`;
+
+      let dragging = false;
+
+      node.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        node.classList.add("is-dragging");
+        node.setPointerCapture?.(e.pointerId);
+      });
+
+      node.addEventListener("pointermove", (e) => {
+        if(!dragging) return;
+
+        const tilt = Math.max(-8, Math.min(8, e.movementX * 0.5));
+        const rotate = node.dataset.baseRotate || "0";
+        node.style.transform = `rotate(${rotate}deg) skewX(${tilt}deg) scale(1.05)`;
+        node.style.boxShadow = "10px 10px 20px rgba(0,0,0,0.15)";
+      });
+
+      const reset = () => {
+        dragging = false;
+        node.classList.remove("is-dragging");
+        const rotate = node.dataset.baseRotate || "0";
+        node.style.transform = `rotate(${rotate}deg) scale(1)`;
+        node.style.boxShadow = "2px 2px 5px rgba(0,0,0,0.10)";
+      };
+
+      node.addEventListener("pointerup", reset);
+      node.addEventListener("pointercancel", reset);
+    }
+
+    function renderStickies(dog){
+      el.photoStage.querySelectorAll(".sticky").forEach(node => node.remove());
+
+      dog.stickies.forEach(sticky => {
+        const node = document.createElement("div");
+        node.className = `sticky color${sticky.color}`;
+        node.textContent = sticky.text;
+        node.style.left = `${sticky.x}%`;
+        node.style.top = `${sticky.y}%`;
+        node.dataset.id = sticky.id;
+
+        applyTactileEffect(node);
+
+        let startX = 0;
+        let startY = 0;
+        let startLeft = 0;
+        let startTop = 0;
+
+        let dragStarted = false;
+        let longPressTriggered = false;
+        let longPressTimer = null;
+
+        const LONG_PRESS_MS = 500;
+        const MOVE_THRESHOLD_PX = 8;
+
+        function clearLongPressTimer(){
+          if(longPressTimer !== null){
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        }
+
+        const onPointerDown = (e) => {
+          e.preventDefault();
+          node.setPointerCapture(e.pointerId);
+
+          startX = e.clientX;
+          startY = e.clientY;
+          startLeft = sticky.x;
+          startTop = sticky.y;
+
+          dragStarted = false;
+          longPressTriggered = false;
+          node.style.cursor = "grab";
+
+          clearLongPressTimer();
+          longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            clearLongPressTimer();
+            editSticky(sticky.id);
+          }, LONG_PRESS_MS);
+        };
+
+        const onPointerMove = (e) => {
+          const dxPx = e.clientX - startX;
+          const dyPx = e.clientY - startY;
+          const movedEnough = Math.abs(dxPx) > MOVE_THRESHOLD_PX || Math.abs(dyPx) > MOVE_THRESHOLD_PX;
+
+          if(movedEnough && !dragStarted){
+            dragStarted = true;
+            clearLongPressTimer();
+            node.style.cursor = "grabbing";
+          }
+
+          if(!dragStarted || longPressTriggered){
+            return;
+          }
+
+          const rect = el.photoStage.getBoundingClientRect();
+          const dx = (dxPx / rect.width) * 100;
+          const dy = (dyPx / rect.height) * 100;
+
+          sticky.x = clamp(startLeft + dx, 0, 85);
+          sticky.y = clamp(startTop + dy, 0, 85);
+
+          node.style.left = `${sticky.x}%`;
+          node.style.top = `${sticky.y}%`;
+        };
+
+        const onPointerUp = () => {
+          clearLongPressTimer();
+          node.style.cursor = "grab";
+
+          if(dragStarted && !longPressTriggered){
+            saveDogState(currentDogId);
+          }
+
+          dragStarted = false;
+          longPressTriggered = false;
+        };
+
+        const onPointerCancel = () => {
+          clearLongPressTimer();
+          node.style.cursor = "grab";
+          dragStarted = false;
+          longPressTriggered = false;
+        };
+
+        node.addEventListener("pointerdown", onPointerDown);
+        node.addEventListener("pointermove", onPointerMove);
+        node.addEventListener("pointerup", onPointerUp);
+        node.addEventListener("pointercancel", onPointerCancel);
+
+        node.addEventListener("dblclick", () => {
+          clearLongPressTimer();
+          editSticky(sticky.id);
+        });
+
+        el.photoStage.appendChild(node);
+      });
+    }
+
+    async function addSticky(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      const text = await showStickyPromptModal("付箋の内容を入力してください", "");
+      if(text === null) return;
+
+      dog.stickies.push({
+        id: makeId(),
+        text: text.trim() || "付箋",
+        x: 10,
+        y: 10,
+        color: ((dog.stickies.length % 4) + 1)
+      });
+
+      dog.updatedAt = nowIso();
+      saveDogState(dog.id);
+      renderStickies(dog);
+      renderList();
+    }
+
+    async function editSticky(stickyId){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      const sticky = dog.stickies.find(item => item.id === stickyId);
+      if(!sticky) return;
+
+      const value = await showStickyPromptModal("付箋を編集（空欄で削除）", sticky.text);
+      if(value === null) return;
+
+      if(value.trim() === ""){
+        if(await showConfirm("この付箋を削除しますか？", { danger: true, okText: "削除" })){
+          dog.stickies = dog.stickies.filter(item => item.id !== stickyId);
+        }else{
+          return;
+        }
+      }else{
+        sticky.text = value.trim();
+      }
+
+      dog.updatedAt = nowIso();
+      saveDogState(dog.id);
+      renderStickies(dog);
+      renderList();
+    }
+
+    function onPhotoSelected(e){
+      const file = e.target.files?.[0];
+      if(!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const dog = getCurrentDog();
+        if(!dog) return;
+
+        dog.photo = reader.result;
+        dog.updatedAt = nowIso();
+
+        saveDogState(dog.id);
+        renderEditor();
+        renderList();
+      };
+
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function removePhoto(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      dog.photo = "";
+      dog.updatedAt = nowIso();
+
+      saveDogState(dog.id);
+      renderEditor();
+      renderList();
+    }
+
+    function getCurrentCoords(){
+      return new Promise(resolve => {
+        if(!("geolocation" in navigator)){
+          resolve(null);
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
+      });
+    }
+
+    async function addMeetToday(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      const today = todayString();
+      if(dog.meetLogs.some(log => log.date === today)){
+        return;
+      }
+
+      const originalLabel = el.metTodayBtn.innerHTML;
+      el.metTodayBtn.disabled = true;
+      el.metTodayBtn.innerHTML = `${ICONS.paw}位置情報を取得中…`;
+
+      const coords = await getCurrentCoords();
+
+      el.metTodayBtn.disabled = false;
+      el.metTodayBtn.innerHTML = originalLabel;
+
+      dog.meetLogs.push({
+        date: today,
+        lat: coords ? coords.lat : null,
+        lng: coords ? coords.lng : null
+      });
+      dog.meetLogs.sort((a, b) => b.date.localeCompare(a.date));
+      dog.updatedAt = nowIso();
+      saveDogState(dog.id);
+
+      renderMeetLogs(dog);
+      renderList();
+    }
+
+    async function clearMeetLogs(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      if(!await showConfirm("会った記録をすべて削除しますか？", { danger: true, okText: "削除" })) return;
+
+      dog.meetLogs = [];
+      dog.updatedAt = nowIso();
+
+      saveDogState(dog.id);
+      renderMeetLogs(dog);
+      renderList();
+    }
+
+    function renderMeetLogs(dog){
+      el.meetLog.innerHTML = "";
+
+      if(!dog.meetLogs.length){
+        el.meetLog.innerHTML = `<div class="empty">まだ記録がありません。</div>`;
+        return;
+      }
+
+      dog.meetLogs.forEach(log => {
+        const item = document.createElement("div");
+        item.className = "meet-item";
+
+        const hasCoords = isFiniteNumber(log.lat) && isFiniteNumber(log.lng);
+        const mapLink = hasCoords
+          ? `<a class="meet-map-link" href="https://www.google.com/maps?q=${log.lat},${log.lng}" target="_blank" rel="noopener">${ICONS.mapPin}地図で見る</a>`
+          : "";
+
+        item.innerHTML = `
+          <div>
+            <div>${escapeHtml(formatDate(log.date))}</div>
+            <small>${escapeHtml(log.date)}</small>
+            ${mapLink}
+          </div>
+          <button class="btn sub">${ICONS.trash}削除</button>
+        `;
+
+        item.querySelector("button").addEventListener("click", () => {
+          dog.meetLogs = dog.meetLogs.filter(item => item.date !== log.date);
+          dog.updatedAt = nowIso();
+          saveDogState(dog.id);
+          renderMeetLogs(dog);
+          renderList();
+        });
+
+        el.meetLog.appendChild(item);
+      });
+    }
+
+    function isDogEffectivelyEmpty(dog){
+      if(!dog) return true;
+
+      const hasName = safeString(dog.name).trim() !== "";
+      const hasOwnerName = safeString(dog.ownerName).trim() !== "";
+      const hasBreed = safeString(dog.breed).trim() !== "";
+      const hasGender = safeString(dog.gender).trim() !== "";
+      const hasBirthday = safeString(dog.birthday).trim() !== "";
+      const hasSns = safeString(dog.sns).trim() !== "";
+      const hasMemo = safeString(dog.memo).trim() !== "";
+      const hasPhoto = safeString(dog.photo).trim() !== "";
+
+      const hasStickies =
+        Array.isArray(dog.stickies) &&
+        dog.stickies.some(sticky => safeString(sticky.text).trim() !== "");
+
+      const hasMeetLogs =
+        Array.isArray(dog.meetLogs) &&
+        dog.meetLogs.length > 0;
+
+      const isAlive =
+        hasName ||
+        hasOwnerName ||
+        hasBreed ||
+        hasGender ||
+        hasBirthday ||
+        hasSns ||
+        hasMemo ||
+        hasPhoto ||
+        hasStickies ||
+        hasMeetLogs;
+
+      return !isAlive;
+    }
+
+    function removeDogPhysically(dogId){
+      if(!dogId) return;
+      appData.dogs = appData.dogs.filter(dog => dog.id !== dogId);
+      saveData();
+    }
+
+    function cleanupCurrentDogIfEmpty(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      if(isDogEffectivelyEmpty(dog)){
+        removeDogPhysically(dog.id);
+      }
+    }
+
+    function handleEditorBack(){
+      cleanupCurrentDogIfEmpty();
+      currentDogId = null;
+      renderAll();
+      showScreen("list");
+    }
+
+    function autoSaveEditorState(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      dog.name = el.dogName.value.trim();
+      dog.ownerName = el.ownerName.value.trim();
+      dog.breed = el.breed.value.trim();
+      dog.gender = el.gender.value;
+      dog.birthday = el.birthday.value;
+      dog.sns = el.sns.value.trim();
+      dog.memo = el.memo.value.trim();
+      dog.updatedAt = nowIso();
+
+      saveDogState(dog.id);
+      el.editorTitle.textContent = dog.name ? `編集: ${dog.name}` : "新しいお友達";
+      renderList();
+    }
+
+    function saveCurrentDog(){
+      autoSaveEditorState();
+
+      const dog = getCurrentDog();
+      if(!dog){
+        currentDogId = null;
+        renderAll();
+        showScreen("list");
+        return;
+      }
+
+      if(isDogEffectivelyEmpty(dog)){
+        removeDogPhysically(dog.id);
+        currentDogId = null;
+        renderAll();
+        showToast("空のデータだったため保存せず閉じました");
+        showScreen("list");
+        return;
+      }
+
+      dog.updatedAt = nowIso();
+      saveData();
+
+      currentDogId = null;
+      renderAll();
+      showToast("保存しました");
+      showScreen("list");
+    }
+
+    async function moveCurrentDogToTrash(){
+      const dog = getCurrentDog();
+      if(!dog) return;
+
+      if(isDogEffectivelyEmpty(dog)){
+        const ok = await showConfirm("このデータは空です。削除しますか？", { danger: true, okText: "削除" });
+        if(!ok) return;
+
+        removeDogPhysically(dog.id);
+        currentDogId = null;
+        renderAll();
+        showScreen("list");
+        return;
+      }
+
+      const displayName = safeString(dog.name).trim() || "名前未設定";
+      const ok = await showConfirm(`「${displayName}」をゴミ箱へ入れますか？`, { okText: "ゴミ箱へ" });
+      if(!ok) return;
+
+      dog.isDeleted = true;
+      dog.deletedAt = nowIso();
+      dog.updatedAt = nowIso();
+
+      saveData();
+
+      currentDogId = null;
+      renderAll();
+      showScreen("list");
+    }
+
+    function restoreDog(dogId){
+      const dog = appData.dogs.find(item => item.id === dogId);
+      if(!dog) return;
+
+      dog.isDeleted = false;
+      dog.deletedAt = "";
+      dog.updatedAt = nowIso();
+
+      saveData();
+      renderAll();
+      showScreen("trash");
+    }
+
+    async function permanentlyDeleteDog(dogId){
+      const dog = appData.dogs.find(item => item.id === dogId);
+      if(!dog) return;
+
+      const displayName = safeString(dog.name).trim() || "名前未設定";
+      const ok = await showConfirm(`「${displayName}」を完全削除します。\nこの操作は元に戻せません。`, { danger: true, okText: "完全削除" });
+      if(!ok) return;
+
+      removeDogPhysically(dogId);
+      renderAll();
+      showScreen("trash");
+    }
+
+    async function emptyTrash(){
+      const trashCount = appData.dogs.filter(dog => dog.isDeleted === true).length;
+
+      if(trashCount === 0){
+        showToast("ゴミ箱は空です");
+        return;
+      }
+
+      const ok = await showConfirm(`ゴミ箱の ${trashCount} 件を完全削除します。\nこの操作は元に戻せません。`, { danger: true, okText: "完全削除" });
+      if(!ok) return;
+
+      appData.dogs = appData.dogs.filter(dog => dog.isDeleted === false);
+      saveData();
+
+      renderAll();
+      showScreen("trash");
+    }
+
+    function saveDogState(dogId){
+      if(!dogId) return;
+
+      const dog = appData.dogs.find(item => item.id === dogId);
+      if(!dog) return;
+
+      dog.updatedAt = nowIso();
+      saveData();
+    }
+
+    function saveMyProfileFromForm(){
+      myProfile.o = el.myOwnerName.value.trim();
+      myProfile.x = el.mySnsInput.value.trim();
+      saveMyProfile();
+    }
+
+    async function addMyProfileDog(){
+      if(myProfile.d.length >= HANDSHAKE_MAX_DOGS){
+        showToast(`うちの子登録は最大 ${HANDSHAKE_MAX_DOGS} 頭までです`);
+        return;
+      }
+
+      const newDog = await showMyDogFormModal({ n: "", b: "", g: 0, y: "", s: [] });
+      if(!newDog) return;
+
+      myProfile.d.push(newDog);
+      saveMyProfile();
+      renderMyPage();
+    }
+
+    async function editMyProfileDog(index){
+      const current = myProfile.d[index];
+      if(!current) return;
+
+      const edited = await showMyDogFormModal(current);
+      if(!edited) return;
+
+      myProfile.d[index] = edited;
+      saveMyProfile();
+      renderMyPage();
+    }
+
+    async function deleteMyProfileDog(index){
+      const current = myProfile.d[index];
+      if(!current) return;
+
+      const ok = await showConfirm(`「${current.n || "名前未設定"}」を削除しますか？`, { danger: true, okText: "削除" });
+      if(!ok) return;
+
+      myProfile.d.splice(index, 1);
+      saveMyProfile();
+      renderMyPage();
+    }
+
+    function normalizeMyProfileGender(value){
+      const num = Number(value);
+      return [0, 1, 2].includes(num) ? num : 0;
+    }
+
+    function normalizeYear(value){
+      const text = safeString(value).trim();
+      if(text === "") return "";
+      return /^\d{4}$/.test(text) ? text : "";
+    }
+
+    function normalizeMyProfileStickies(value){
+      let list = [];
+
+      if(Array.isArray(value)){
+        list = value;
+      }else{
+        list = safeString(value).split("|");
+      }
+
+      return list
+        .map(item => safeString(item).trim())
+        .filter(item => item !== "")
+        .slice(0, HANDSHAKE_MAX_STICKIES);
+    }
+
+    function buildHandshakePayload(){
+      return {
+        v: HANDSHAKE_VERSION,
+        o: truncate(myProfile.o || "", 24),
+        x: truncate(myProfile.x || "", 80),
+        d: myProfile.d.slice(0, HANDSHAKE_MAX_DOGS).map(dog => ({
+          n: truncate(dog.n || "", 20),
+          b: truncate(dog.b || "", 24),
+          g: normalizeMyProfileGender(dog.g),
+          y: normalizeYear(dog.y),
+          s: normalizeMyProfileStickies(dog.s).map(text => truncate(text, 16))
+        }))
+      };
+    }
+
+    function encodeHandshakePayload(payload){
+      const json = JSON.stringify(payload);
+      return toBase64Url(json);
+    }
+
+    function buildHandshakeUrl(){
+      const payload = buildHandshakePayload();
+      const encoded = encodeHandshakePayload(payload);
+      const url = new URL(window.location.href);
+
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set(HANDSHAKE_PARAM_KEY, encoded);
+
+      return url.toString();
+    }
+
+    function renderMyProfileQr(){
+      el.qrCodeArea.innerHTML = "";
+
+      const payload = buildHandshakePayload();
+
+      if(!payload.o || !payload.d.length){
+        el.qrCodeArea.innerHTML = `<div class="tiny">オーナー名とうちの子情報を入れるとQRを作れます。</div>`;
+        return;
+      }
+
+      const url = buildHandshakeUrl();
+
+      new QRCode(el.qrCodeArea, {
+        text: url,
+        width: 220,
+        height: 220,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    async function tryImportHandshakeFromUrl(){
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get(HANDSHAKE_PARAM_KEY);
+
+      if(!encoded) return;
+
+      try{
+        const json = fromBase64Url(encoded);
+        const payload = JSON.parse(json);
+
+        if(!isValidHandshakePayload(payload)){
+          showToast("受信データの形式が不正です", { danger: true });
+          return;
+        }
+
+        await importHandshakePayload(payload);
+      }catch(err){
+        console.error(err);
+        showToast("QRデータの読み込みに失敗しました", { danger: true });
+      }finally{
+        clearHandshakeParamFromUrl();
+      }
+    }
+
+    function isValidHandshakePayload(payload){
+      if(!payload || typeof payload !== "object") return false;
+      if(Number(payload.v) !== HANDSHAKE_VERSION) return false;
+      if(typeof payload.o !== "string") return false;
+      if(!Array.isArray(payload.d)) return false;
+
+      return payload.d.every(dog =>
+        dog &&
+        typeof dog === "object" &&
+        typeof dog.n === "string" &&
+        typeof dog.b === "string" &&
+        [0, 1, 2].includes(Number(dog.g)) &&
+        typeof dog.y === "string" &&
+        Array.isArray(dog.s)
+      );
+    }
+
+    async function importHandshakePayload(payload){
+      const ownerName = safeString(payload.o).trim() || "オーナー名未設定";
+      const dogNames = payload.d.map(dog => safeString(dog.n).trim() || "名前未設定").join("、");
+
+      const duplicates = findPossibleDuplicateHandshakeDogs(payload);
+
+      let message = `${ownerName}さんの愛犬（${dogNames}）を登録しますか？`;
+
+      if(duplicates.length){
+        message += `\n\n※ すでに追加されている可能性があります：\n${duplicates.join("\n")}`;
+      }
+
+      const ok = await showConfirm(message, { okText: "登録する" });
+      if(!ok) return;
+
+      const importedDogs = convertHandshakePayloadToAppDogs(payload);
+
+      appData.dogs = normalizeData({
+        dogs: [...appData.dogs, ...importedDogs],
+        settings: appData.settings
+      }).dogs;
+
+      saveData();
+      renderAll();
+
+      showToast(`${importedDogs.length}件を追加しました`);
+    }
+
+    function findPossibleDuplicateHandshakeDogs(payload){
+      const warnings = [];
+
+      payload.d.forEach(incomingDog => {
+        const incomingName = safeString(incomingDog.n).trim();
+        const incomingYear = safeString(incomingDog.y).trim();
+        const ownerName = safeString(payload.o).trim();
+
+        const duplicated = appData.dogs.some(existingDog => {
+          if(existingDog.isDeleted) return false;
+
+          const sameName = safeString(existingDog.name).trim() === incomingName;
+          const sameOwner = safeString(existingDog.ownerName).trim() === ownerName;
+
+          let existingYear = "";
+          if(/^\d{4}-/.test(existingDog.birthday || "")){
+            existingYear = existingDog.birthday.slice(0, 4);
+          }
+
+          const sameYear = incomingYear !== "" && existingYear !== "" && incomingYear === existingYear;
+          return sameName && sameOwner && (sameYear || incomingYear === "");
+        });
+
+        if(duplicated){
+          warnings.push(`・${incomingName || "名前未設定"}`);
+        }
+      });
+
+      return warnings;
+    }
+
+    function convertHandshakePayloadToAppDogs(payload){
+      const ownerName = safeString(payload.o).trim();
+      const ownerSns = safeString(payload.x).trim();
+
+      return payload.d.slice(0, HANDSHAKE_MAX_DOGS).map(incomingDog => {
+        const genderText = convertHandshakeGenderToText(incomingDog.g);
+        const birthday = incomingDog.y ? `${incomingDog.y}-01-01` : "";
+
+        return {
+          id: makeId(),
+          name: safeString(incomingDog.n).trim(),
+          ownerName: ownerName,
+          breed: safeString(incomingDog.b).trim(),
+          gender: genderText,
+          birthday: birthday,
+          sns: ownerSns,
+          memo: "",
+          photo: "",
+          stickies: normalizeMyProfileStickies(incomingDog.s).map((text, index) => ({
+            id: makeId(),
+            text: text,
+            x: 10,
+            y: 10 + (index * 12),
+            color: (index % 4) + 1
+          })),
+          meetLogs: [],
+          createdAt: nowIso(),
+          updatedAt: nowIso(),
+          isDeleted: false,
+          deletedAt: ""
+        };
+      });
+    }
+
+    function convertHandshakeGenderToText(value){
+      const num = Number(value);
+      if(num === 1) return "くん";
+      if(num === 2) return "ちゃん";
+      return "不明";
+    }
+
+    function clearHandshakeParamFromUrl(){
+      const url = new URL(window.location.href);
+      url.searchParams.delete(HANDSHAKE_PARAM_KEY);
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function exportJson(){
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `dog-friends-backup-${todayString()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importJson(e){
+      const file = e.target.files?.[0];
+      if(!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = async () => {
+        try{
+          const parsed = JSON.parse(reader.result);
+          const normalized = normalizeData(parsed);
+
+          if(!await showConfirm("現在のデータを上書きして読み込みますか？", { danger: true, okText: "読み込む" })) return;
+
+          appData = normalized;
+          saveData();
+          currentDogId = null;
+          renderAll();
+          showScreen("list");
+          showToast("読み込みました");
+        }catch(err){
+          showToast("読み込みに失敗しました", { danger: true });
+          console.error(err);
+        }finally{
+          e.target.value = "";
+        }
+      };
+
+      reader.readAsText(file, "utf-8");
+    }
+
+    function toBase64Url(text){
+      const utf8 = encodeURIComponent(text).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+        String.fromCharCode(parseInt(p1, 16))
+      );
+
+      return btoa(utf8)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/g, "");
+    }
+
+    function fromBase64Url(base64url){
+      let base64 = base64url
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+      while(base64.length % 4 !== 0){
+        base64 += "=";
+      }
+
+      const binary = atob(base64);
+      const percentEncoded = Array.from(binary)
+        .map(char => "%" + char.charCodeAt(0).toString(16).padStart(2, "0"))
+        .join("");
+
+      return decodeURIComponent(percentEncoded);
+    }
+
+    function truncate(text, maxLength){
+      const value = safeString(text);
+      return value.length > maxLength ? value.slice(0, maxLength) : value;
+    }
+
+    function safeString(value){
+      return typeof value === "string" ? value : "";
+    }
+
+    function isFiniteNumber(value){
+      return typeof value === "number" && Number.isFinite(value);
+    }
+
+    function makeId(){
+      return "id_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    function nowIso(){
+      return new Date().toISOString();
+    }
+
+    function todayString(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDate(str){
+      if(!str) return "";
+
+      if(/^\d{4}-\d{2}-\d{2}$/.test(str)){
+        const [y, m, d] = str.split("-");
+        return `${y}/${m}/${d}`;
+      }
+
+      const dt = new Date(str);
+      if(isNaN(dt)) return str;
+
+      return `${dt.getFullYear()}/${String(dt.getMonth() + 1).padStart(2, "0")}/${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function shortenText(text, max){
+      if(!text) return "";
+      return text.length > max ? text.slice(0, max) + "…" : text;
+    }
+
+    function clamp(n, min, max){
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function escapeAttr(str){
+      return escapeHtml(str);
+    }
+  </script>
+</body>
+</html>
